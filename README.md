@@ -1,163 +1,280 @@
-# ClearDue — HackEX project
+# ClearDue
 
-**Working problem:** B2B suppliers struggle to resolve delayed payments because invoice, purchase-order, delivery and payment information is fragmented. Finance operators spend time finding discrepancies and deciding what to do next.
+**Receivables reconciliation and resolution workspace**  
+Built by **ByteForge** for **HackEX**.
 
-**MVP promise:** Turn a receivable into a reviewable resolution case: compare recorded invoice / PO / delivery figures, flag discrepancies with transparent rules, attach supporting documents, and draft a buyer follow-up for human review.
+ClearDue helps finance operators turn scattered invoice, purchase-order, delivery and payment information into reviewable receivables cases. It combines deterministic reconciliation, document intelligence and a prioritized action queue so operators can identify what needs attention and prepare a clear next step.
 
-> This repository is a new, standalone HackEX project. It is not a continuation of any previous project. The sample cases and values are synthetic demonstration data, not real customer records or customer-validation evidence.
+<p align="center">
+  <a href="https://cleardue-czmr.onrender.com">Live public demo</a> ·
+  <a href="https://github.com/kushagra27nsut/ClearDue">Source code</a>
+</p>
 
-## Current implementation
+> **Demo data notice:** The public workspace uses synthetic demonstration cases and sample documents. It does not expose the private operator workspace or production records. ClearDue is a hackathon prototype, not a production accounting or collections system.
 
-- Receivables dashboard with outstanding balance, review, overdue and paid summary metrics.
-- Create a case with buyer, invoice, purchase-order, delivery and payment figures.
-- Deterministic reconciliation rules for invoice-vs-PO amount, billed-vs-ordered quantity, billed-vs-delivered quantity, missing delivery quantity and outstanding balance.
-- Status and priority derived from explicit rules; no opaque AI score.
-- Attach supporting files to a case and download them later.
-- Optional Gemini document extraction for PDF, image, TXT, CSV, DOCX and XLSX files. Extraction results are shown for operator review; ClearDue does not silently apply model output.
-- Apply reviewed invoice, purchase-order or delivery fields to a case, then rerun deterministic reconciliation.
-- Generate a follow-up email draft for operator review; the system does not send email.
-- Activity log, case deletion and manual operational-resolution marker.
-- SQLite persistence and unit tests for core reconciliation logic.
+## Try the demo
 
-## Not implemented yet
+Open **[ClearDue — Public Demo](https://cleardue-czmr.onrender.com)**. The dashboard is available without signing in and is read-only.
 
-- Automatic background extraction. The operator must explicitly choose “Extract with Gemini”.
-- Guaranteed extraction accuracy; all extracted fields require source-document review.
-- Email ingestion, sending, accounting integrations or bank/payment verification.
-- Multi-tenant permissions, per-user accounts, cloud file storage or full production security hardening. A single-operator sign-in protects the workspace; see below.
-- GST/tax compliance checks or legal claims about payment obligations.
+The demo lets you explore:
+- Receivables overview and case statuses.
+- Case details, reconciliation findings and attached sample documents.
+- The prioritized action queue and suggested next actions.
+- Example follow-up email drafts, generated for review rather than sent.
 
-These remain outside the current MVP. Quantities also need to use the same unit of measure for a meaningful comparison.
+The private operator workspace is available through **Operator Login** and requires the configured operator credentials. No public registration is provided.
 
-## Configure sign-in
+## The problem
 
-The app requires one operator account. Credentials are never stored in the database or in browser storage: the browser receives a signed, HttpOnly session cookie only.
+B2B payment follow-up often involves comparing several records that live in different places: an invoice, a purchase order, delivery evidence and payment updates. Differences can be missed, follow-ups become manual, and finance teams spend time deciding which case to handle next.
 
-From the `backend` folder, run:
+ClearDue brings those records into one case and makes the reconciliation logic visible. It helps answer:
+
+1. What is still outstanding?
+2. Which figures or supporting records do not match?
+3. Which receivable should be reviewed first?
+4. What is a useful next action, and how could the buyer be contacted?
+
+## What is implemented
+
+| Capability | What it does |
+|---|---|
+| Receivables dashboard | Summarizes outstanding, overdue, paid and review cases. |
+| Case management | Records buyer, invoice, PO, delivery, payment and due-date information. |
+| Deterministic reconciliation | Checks invoice vs. PO amounts, invoiced vs. ordered quantities, delivery evidence and outstanding balance. |
+| Explainable prioritization | Builds an action queue from explicit case signals and score breakdowns, rather than an opaque AI-generated score. |
+| Document management | Attaches supporting documents to a case and allows operators to download them. |
+| Gemini document extraction | Extracts candidate fields from supported documents for operator review. |
+| Human-reviewed application | Lets the operator review extracted values before applying them to a case and rerunning reconciliation. |
+| Follow-up drafting | Generates an editable follow-up email draft based on case details and findings. ClearDue does not send the email. |
+| Activity history | Records case-related operational actions. |
+| Public demo | Serves a separate synthetic, read-only workspace for visitors and judges. |
+
+### Document extraction
+
+Gemini-assisted extraction is optional and requires a Google AI Studio API key. Supported inputs include PDF, image, TXT, CSV, DOCX and XLSX files.
+
+Extraction is deliberately human-in-the-loop:
+1. The operator uploads a document and selects its type.
+2. The operator explicitly starts extraction.
+3. ClearDue presents candidate fields and extraction results.
+4. The operator checks those values against the source document.
+5. Only after review can the operator apply fields to the case.
+
+Model output is not silently written into receivable records. Extraction is not guaranteed to be accurate.
+
+## How it works
+
+```text
+Invoice / PO / Delivery / Payment information
+                    |
+                    v
+             Receivable case
+                    |
+                    v
+        Deterministic reconciliation
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+    Review findings      Outstanding balance
+          |                   |
+          +---------+---------+
+                    |
+                    v
+       Explainable action queue
+                    |
+                    v
+       Human-reviewed next action
+                    |
+                    v
+        Follow-up email draft
+```
+
+Gemini document extraction is an optional input-assistance step. Reconciliation and action prioritization use application rules, not an LLM decision.
+
+## Tech stack
+
+- **Backend:** Python, FastAPI, SQLAlchemy, Pydantic
+- **Database:** SQLite for local development; PostgreSQL supported for deployment
+- **Document storage:** Local filesystem or Supabase Storage
+- **Document intelligence:** Google Gemini via the Google GenAI SDK
+- **Frontend:** HTML, CSS and vanilla JavaScript
+- **Testing:** pytest and HTTPX
+
+## Repository structure
+
+```text
+ClearDue/
+├── backend/
+│   ├── app/
+│   │   ├── services/       # Reconciliation, prioritization, extraction, storage
+│   │   ├── static/         # Browser application and login UI
+│   │   ├── auth.py         # Session, CSRF and request security
+│   │   ├── demo_data.py    # Synthetic public-demo dataset
+│   │   ├── main.py         # FastAPI routes and application setup
+│   │   ├── models.py       # SQLAlchemy models
+│   │   └── schemas.py      # API schemas
+│   ├── scripts/            # Auth configuration and backup utilities
+│   ├── tests/
+│   └── requirements.txt
+├── sample_documents/       # Synthetic sample documents for the demo
+├── .env.example
+└── README.md
+```
+
+## Run locally
+
+### Requirements
+
+- Python 3.11 or newer
+- Git
+- Optional: a Gemini API key for document extraction
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/kushagra27nsut/ClearDue.git
+cd ClearDue
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows PowerShell**
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure operator authentication
+
+The application requires a single operator account, including in local development. From the `backend` directory, run:
 
 ```bash
 python scripts/generate_auth_config.py
 ```
 
-Enter a username and password when prompted. The tool prints four environment lines; copy them into the project-root `.env` file (do not share the output). It does not modify an existing `.env` file. `APP_PASSWORD_HASH` is a salted PBKDF2-HMAC-SHA256 hash, never a plaintext password. `APP_SESSION_SECRET` signs the session cookie.
+Follow the prompts. The script prints the values for `APP_USERNAME`, `APP_PASSWORD_HASH` and `APP_SESSION_SECRET`. Add those values to a `.env` file in the **repository root** (the parent of `backend`). Do not commit or share these values.
 
-Set `APP_ENV=development` for local work. Set `APP_ENV=production` only when the app is served over HTTPS: production rejects missing or weak secrets, marks cookies `Secure`, and disables `/docs`, `/redoc` and `/openapi.json`. `APP_SESSION_MAX_AGE` defaults to 28800 seconds (8 hours).
+Start with `APP_ENV=development`. Production mode requires stronger secrets and HTTPS.
 
-If the app starts with missing authentication configuration it exits with a clear setup error instead of running unprotected.
+### 5. Start the server
 
-## Run locally
+From the `backend` directory:
 
-Permanent project root: `D:\Projects\ClearDue\`
-
-Requirements: Python 3.11+.
-
-```powershell
-cd D:\Projects\ClearDueackend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+```bash
 python -m uvicorn app.main:app --reload --port 8010
 ```
 
-Open `http://127.0.0.1:8010`.
+Open **http://127.0.0.1:8010**.
 
-Existing `.venv` (install/update deps only):
+Useful local endpoints:
+- App / public demo: `http://127.0.0.1:8010/`
+- Operator sign-in: `http://127.0.0.1:8010/login`
+- API documentation (development only): `http://127.0.0.1:8010/docs`
+- Liveness: `http://127.0.0.1:8010/api/health`
+- Database readiness: `http://127.0.0.1:8010/api/ready`
 
-```powershell
-cd D:\Projects\ClearDueackend
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+By default, local development uses SQLite (`cleardue.db` in the repository root) and local document storage (`uploads/`). Synthetic operator sample cases are seeded only when the local database is first created and demo seeding is enabled. The public demo uses a separate in-code synthetic dataset and does not read or write operator database records.
 
-Existing virtual environment (Windows PowerShell, timezone dependency fix only):
+## Optional integrations
 
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m pip install "tzdata>=2024.1"
-```
+### Gemini document extraction
 
+1. Create an API key in [Google AI Studio](https://aistudio.google.com/).
+2. Add `GEMINI_API_KEY` to the repository-root `.env` file.
+3. Optionally set `GEMINI_MODEL` to a model available to your account.
+4. Restart the backend.
+5. Upload a sample document, choose its document type and explicitly select **Extract with Gemini**.
 
-Open:
+The repository includes synthetic examples in `sample_documents/`. Do not upload real customer, bank, tax or identity documents to this prototype.
 
-- App / sign-in: http://127.0.0.1:8010 (unauthenticated requests redirect to `/login`)
-- API docs (development only): http://127.0.0.1:8010/docs
-- Health (public liveness): http://127.0.0.1:8010/api/health
-- Readiness (public DB check): http://127.0.0.1:8010/api/ready
+### PostgreSQL and Supabase Storage
 
-Sign in with the `APP_USERNAME` and password used to generate `APP_PASSWORD_HASH`. Use **Sign out** in the top bar to end the session. All API requests other than sign-in, sign-out, session probe and health require the authenticated session cookie; state-changing requests also require the `X-CSRF-Token` header, which the bundled frontend sends automatically. API clients should first call `GET /api/auth/session` to receive the CSRF cookie.
+For a hosted deployment, the application supports PostgreSQL through `DATABASE_URL` and Supabase Storage for uploaded documents.
 
-The database (`cleardue.db` in the project root) and uploaded files (`uploads/`) are created automatically. In development, five synthetic example cases are inserted only when the database is first created and `APP_SEED_DEMO_DATA` is not disabled. Production never auto-seeds demo data (`APP_SEED_DEMO_DATA` is ignored in production), so an empty production database stays empty until an operator creates records. Existing SQLite databases receive a small additive migration for document-extraction metadata at startup.
+Configure these server-side environment variables in your deployment environment:
 
-### Enable Gemini document extraction
+- `DATABASE_URL` — PostgreSQL connection URI (the application normalizes it for psycopg and requires SSL for remote PostgreSQL connections by default).
+- `STORAGE_BACKEND=supabase`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_BUCKET` — defaults to `cleardue-documents`
 
-1. From the project root (the folder containing `.env.example`), copy `.env.example` to `.env`.
-2. Add your own `GEMINI_API_KEY` to `.env`. Leave `GEMINI_MODEL=gemini-3.8-flash` unless you need to use another model available to your account.
-3. Restart the backend.
-4. Attach a supporting document, choose its document type, and click **Extract with Gemini**.
-5. Review the extracted values against the original file, then click **Apply extracted fields**.
+Keep the Supabase service-role key on the backend only. Never put it in frontend code, commit it to Git, or paste it into issue reports.
 
-For a safe first test, use the three synthetic files in `sample_documents/`: upload each one to the Acme demo case using its matching document type (Invoice, Purchase order, Delivery proof). The invoice and PO intentionally differ by ₹20,000 while their quantities match.
-
-PDFs are uploaded to the Gemini Files API for extraction and ClearDue attempts to delete the temporary remote file after processing. Images are sent as inline content; text and office documents are parsed locally and their extracted text is sent to Gemini. Extraction is never triggered automatically. Do not use real customer, bank, tax or identity documents in this prototype.
+For local development, leave `STORAGE_BACKEND` unset (or set it to `local`) to use filesystem storage. See [`.env.example`](.env.example) for configuration notes.
 
 ## Run tests
 
-From the `backend` directory:
+From the `backend` directory with the virtual environment activated:
 
 ```bash
 pytest -q
 ```
 
-## Backup and restore
+## Public demo API
 
-### Local SQLite (development/local mode)
+The public demo endpoints are read-only and return synthetic data only:
 
-Create a consistent timestamped backup (SQLite online backup API + uploads copy) from the `backend` folder:
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/demo/meta` | Demo reference date and timezone |
+| `GET /api/demo/cases` | Synthetic receivables cases |
+| `GET /api/demo/cases/{id}` | Synthetic case details |
+| `GET /api/demo/action-queue` | Prioritized demo actions |
+| `GET /api/demo/cases/{id}/draft` | Example follow-up draft |
+| `GET /api/demo/documents/{id}/download` | Whitelisted sample-document download |
 
-```powershell
-python scripts/backup_cleardue.py
-```
-
-Optional custom output location:
-
-```powershell
-python scripts/backup_cleardue.py --output-dir ../backups
-```
-
-The backup folder contains `cleardue.db`, `uploads/`, and a `manifest.json`. The script verifies the copied database with `PRAGMA integrity_check` before finishing. It does not modify the live database or uploads and does not copy `.env` secrets.
-
-Local restore (manual, deliberate only):
-
-1. Stop the running ClearDue process.
-2. Copy the current `cleardue.db` and `uploads/` to a safe location (do not overwrite your only copy).
-3. Replace `cleardue.db` with the backup `cleardue.db`.
-4. Replace the `uploads/` folder contents with the backup `uploads/` contents.
-5. Start the app and confirm `GET /api/health` returns `200` and `GET /api/ready` returns `200`.
-
-Do not run restore automatically. Do not restore into a running database.
-
-### Supabase / PostgreSQL (production mode)
-
-`backend/scripts/backup_cleardue.py` is **SQLite-only** and will refuse to run when `DATABASE_URL` points to PostgreSQL.
-
-For Render + Supabase Free (hackathon demo) use manual exports:
-
-- **PostgreSQL data:** export with `pg_dump` from a trusted machine/environment that has the Supabase session-pooler/direct connection string. Store exports securely; they contain financial demo data.
-- **Supabase Storage documents:** export objects from the private `cleardue-documents` bucket using Supabase dashboard/tools or an authenticated server-side script. Keep exports private.
-- **Secrets:** never back up `.env` values into public locations.
-
-Limitation: Supabase Free does **not** include Pro-plan automatic daily backups/PITR. Manual exports are the operator's responsibility for this demo environment.
+The demo API accepts only GET and HEAD requests. Other operator APIs require authentication; state-changing requests additionally require CSRF protection.
 
 ## Reconciliation rules
 
-1. Invoice amount and PO amount differ by more than ₹1.00 → flag for review. Enter both amounts on the same tax basis (both tax-inclusive or both tax-exclusive).
+The current implementation uses explicit rules, including:
+
+1. Invoice amount and PO amount differ by more than ₹1.00 → flag for review.
 2. Invoiced quantity exceeds ordered quantity → flag for review.
-3. Delivered quantity is absent → flag as missing evidence.
+3. Delivery quantity is missing → flag missing evidence.
 4. Invoiced quantity exceeds recorded delivered quantity → flag for review.
-5. Outstanding = max(invoice amount − amount received, 0).
-6. A case is marked paid only when the recorded balance is within ₹1.00. Overdue status is applied only when there is an outstanding balance, the due date has passed and no review issue is recorded.
+5. Outstanding balance = `max(invoice amount − amount received, 0)`.
+6. A case is marked paid when the recorded balance is within ₹1.00.
+7. Overdue status requires an outstanding balance, a passed due date and no review issue.
 
-The ₹1.00 and quantity tolerances are initial implementation defaults, not accounting or contractual standards. They need confirmation against real workflows.
+The ₹1.00 tolerance and quantity comparisons are implementation defaults, not accounting, tax or contractual standards. Quantities must use the same unit of measure to be meaningfully compared. Invoice and PO amounts should use the same tax basis.
 
-## Important security note
+## Current limitations
 
-This is a local hackathon prototype, not a production finance system. A single-operator session login and CSRF protection are implemented, but there are no per-user accounts or tenant isolation, no server-side session store, and no malware scanning. Do not upload real customer, bank, tax or identity documents. File retention, audit attribution, horizontal scaling and deployment hardening need further engineering before real business use.
+ClearDue is an MVP. It does not currently provide:
+
+- Automatic background document extraction.
+- Guaranteed extraction accuracy or automatic acceptance of extracted fields.
+- Email sending, mailbox ingestion, accounting-system integrations or bank/payment verification.
+- Multi-tenant isolation, individual user accounts or role-based permissions.
+- Malware scanning or a full enterprise document-retention workflow.
+- GST/tax compliance determinations or legal conclusions about payment obligations.
+
+The single-operator sign-in, signed session cookie and CSRF protection are safeguards for this prototype; they are not a substitute for a full production security review. Do not use this deployment to process real customer financial or identity documents.
+
+## Team
+
+**ByteForge** — HackEX
+
+- [Kushagra Sharma](https://github.com/kushagra27nsut)
+
+---
+
+If you are exploring the project, start with the **[live public demo](https://cleardue-czmr.onrender.com)**, then browse the implementation in `backend/app/services/`.
