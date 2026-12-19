@@ -111,7 +111,7 @@ function configureWorkspaceMode() {
     }
     if (modeTag) modeTag.innerHTML = '<span class="pulse"></span>DEMO ENVIRONMENT &middot; SYNTHETIC DATA';
     if (subtitle) subtitle.textContent = "Public demo workspace (read-only)";
-    if (name) name.textContent = "Acme Receivables (Demo)";
+    if (name) name.textContent = "ByteForge";
     if (avatar) avatar.textContent = "DM";
     if (topAvatar) topAvatar.textContent = "DM";
   } else {
