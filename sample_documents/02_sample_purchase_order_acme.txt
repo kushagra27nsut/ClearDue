@@ -1,0 +1,16 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT A REAL PURCHASE ORDER
+
+PURCHASE ORDER
+Buyer: Acme Retail Pvt. Ltd.
+Supplier: ByteForge Demo Supplies Pvt. Ltd.
+
+Purchase Order Number: PO-7781
+Order Date: 15-Nov-2026
+
+Description: Inventory cartons
+Ordered Quantity: 100 pieces
+
+Approved Total (GST inclusive): INR 180000.00
+Currency: INR
+
+This synthetic sample is created solely to test ClearDue document extraction.

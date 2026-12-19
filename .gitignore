@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+backend/.venv/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime data (never commit)
+cleardue.db
+cleardue.db-*
+*.sqlite
+*.sqlite3
+uploads/
+backups/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

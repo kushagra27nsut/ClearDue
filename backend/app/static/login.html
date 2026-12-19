@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in - ClearDue</title>
+  <meta name="description" content="Sign in to the ClearDue receivables workspace." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand login-brand">
+        <div class="brand-mark" aria-hidden="true">C</div>
+        <div>
+          <div class="brand-name">cleardue</div>
+          <div class="brand-caption">RECEIVABLES WORKSPACE</div>
+        </div>
+      </div>
+
+      <p class="login-eyebrow">Secure operator access</p>
+      <h1 id="login-title">Sign in to ClearDue</h1>
+      <p class="login-subtitle">Manage receivables, review evidence, and resolve exceptions in one workspace.</p>
+
+      <form id="login-form" novalidate>
+        <label class="field login-field" for="login-username">
+          <span>Username</span>
+          <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required />
+        </label>
+        <label class="field login-field" for="login-password">
+          <span>Password</span>
+          <div class="password-wrap">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+            <button type="button" class="password-toggle" id="password-toggle" aria-label="Show password" aria-pressed="false" title="Show password">
+              <svg id="password-toggle-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+                <circle cx="12" cy="12" r="2.7"/>
+              </svg>
+            </button>
+          </div>
+        </label>
+        <div id="login-error" class="form-error hidden" role="alert" aria-live="polite"></div>
+        <button class="primary-button login-submit" id="login-submit" type="submit">
+          <span class="login-submit-label">Sign in</span>
+        </button>
+        <p class="login-pending hidden" id="login-pending" aria-live="polite">Verifying credentials...</p>
+      </form>
+
+      <div class="login-foot">
+        <span class="login-foot-dot" aria-hidden="true"></span>
+        <span>Financial data is available only after authentication.</span>
+      </div>
+    </section>
+  </main>
+  <script src="/static/login.js"></script>
+</body>
+</html>

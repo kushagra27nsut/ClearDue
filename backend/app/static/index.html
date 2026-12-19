@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClearDue - Receivables Resolution</title>
+  <meta name="description" content="A focused workspace for resolving B2B receivables exceptions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">C</div><div><div class="brand-name">cleardue</div><div class="brand-caption">RECEIVABLES WORKSPACE</div></div></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-item active" href="#overview"><span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg></span> Overview</a>
+        <a class="nav-item" href="#cases"><span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span> Receivables <span class="nav-count" id="nav-count">0</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="demo-tag"><span class="pulse"></span> DEMO WORKSPACE</div>
+        <div class="user-card"><div class="avatar">BF</div><div><strong>ByteForge</strong><span>Finance operations</span></div><span class="dots">...</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="top-actions"><span class="today" id="today-label"></span><button class="icon-button" title="Notifications" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg></button><button class="secondary-button logout-button" id="logout-button" type="button" title="Sign out">Sign out</button><div class="top-avatar">K</div></div>
+      </header>
+
+      <section class="page-heading" id="overview">
+        <div><div class="eyebrow">FINANCE OPERATIONS</div><h1>Receivables overview</h1><p>Find what's blocking payment. Know what to do next.</p></div>
+        <button class="primary-button" id="new-case-button"><span>+</span> New receivable</button>
+      </section>
+
+            <section class="stat-grid" aria-label="Receivables summary">
+        <article class="stat-card"><div class="stat-top"><span>Total outstanding</span><span class="stat-icon green">&#8377;</span></div><div class="stat-value" id="metric-outstanding">&#8377;0</div><div class="stat-foot">Across open receivables</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Needs review</span><span class="stat-icon amber">!</span></div><div class="stat-value" id="metric-review">0</div><div class="stat-foot">Discrepancy or missing evidence</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Overdue</span><span class="stat-icon red">!</span></div><div class="stat-value" id="metric-overdue">0</div><div class="stat-foot">Past due date, unpaid balance</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Paid</span><span class="stat-icon blue">&#10003;</span></div><div class="stat-value" id="metric-paid">0</div><div class="stat-foot">Recorded as fully received</div></article>
+      </section>
+
+      <section class="content-card queue-card" id="action-queue-section">
+        <div class="table-heading">
+          <div>
+            <h2>Intelligent Action Queue</h2>
+            <p>Which receivables to investigate first, based on deterministic financial and reconciliation risk signals.</p>
+          </div>
+          <div class="table-tools queue-tools">
+            <span class="muted-note" id="queue-meta">Prioritised from current case data</span>
+            <button class="small-button secondary-small" id="toggle-queue-view" type="button">View all prioritised</button>
+          </div>
+        </div>
+        <div id="action-queue-body" class="queue-list"><div class="loading-cell">Loading action queue...</div></div>
+        <div class="table-footer"><span id="queue-count">-</span><span>Deterministic score (max 100)</span></div>
+      </section>
+
+<section class="content-card" id="cases">
+        <div class="table-heading"><div><h2>Receivable cases</h2><p>Prioritise exceptions before sending payment follow-ups.</p></div><div class="table-tools"><label class="search-box"><span class="search-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input id="search-input" type="search" placeholder="Search buyer or invoice" /></label><select id="status-filter" aria-label="Filter by status"><option value="all">All statuses</option><option>Needs review</option><option>Overdue</option><option>Awaiting payment</option><option>Paid</option><option>Resolved - verify payment</option></select></div></div>
+        <div class="table-wrap"><table><thead><tr><th>BUYER / INVOICE</th><th>DUE DATE</th><th>INVOICE VALUE</th><th>OUTSTANDING</th><th>STATUS</th><th>PRIORITY</th><th></th></tr></thead><tbody id="case-table-body"><tr><td colspan="7" class="loading-cell">Loading receivables...</td></tr></tbody></table></div>
+        <div class="table-footer"><span id="case-count">-</span><span>Demo data | INR</span></div>
+      </section>
+      <footer class="footer-note"><span class="footer-dot"></span> ClearDue is a prototype. Reconciliation uses explicit rules; verify source documents before taking action.</footer>
+    </main>
+  </div>
+
+  <div class="overlay hidden" id="case-modal-overlay">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header"><div><div class="eyebrow">NEW CASE</div><h2 id="modal-title">Add a receivable</h2><p>Enter source figures. ClearDue will compare them using transparent rules.</p></div><button class="close-button" id="close-modal" aria-label="Close">&times;</button></div>
+      <form id="new-case-form">
+        <div class="form-section-title">Buyer and invoice</div>
+        <div class="form-grid">
+          <label class="field full">Buyer / customer name<input name="buyer_name" required placeholder="e.g. Acme Retail Pvt. Ltd." /></label>
+          <label class="field">Invoice number<input name="invoice_number" required placeholder="INV-2041" /></label>
+          <label class="field">Purchase order number<input name="po_number" required placeholder="PO-7781" /></label>
+          <label class="field">Invoice date<input name="invoice_date" type="date" /></label>
+          <label class="field">Payment due date<input name="due_date" type="date" required /></label>
+        </div>
+        <div class="form-section-title spaced">Amounts and quantities</div><p class="muted-note">Enter invoice and PO amounts on the same tax basis, and quantities in the same unit. Otherwise the comparison may be misleading.</p>
+        <div class="form-grid three">
+          <label class="field">Invoice amount (₹)<input name="invoice_amount" type="number" min="0.01" step="0.01" required placeholder="200000" /></label>
+          <label class="field">PO amount (₹)<input name="po_amount" type="number" min="0.01" step="0.01" required placeholder="180000" /></label>
+          <label class="field">Amount received (₹)<input name="amount_received" type="number" min="0" step="0.01" value="0" /></label>
+          <label class="field">Invoiced quantity<input name="invoiced_quantity" type="number" min="0" step="0.01" value="1" required /></label>
+          <label class="field">Ordered quantity<input name="ordered_quantity" type="number" min="0" step="0.01" value="1" required /></label>
+          <label class="field">Delivered quantity<input name="delivered_quantity" type="number" min="0" step="0.01" placeholder="Leave blank if unknown" /></label>
+        </div>
+        <label class="field spaced">Internal notes<textarea name="notes" rows="2" placeholder="Optional context for the finance operator"></textarea></label>
+        <div class="form-error hidden" id="form-error"></div>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="cancel-modal">Cancel</button><button type="submit" class="primary-button" id="create-case-submit">Create and reconcile <span>&rarr;</span></button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="detail-drawer hidden" id="detail-drawer" aria-label="Receivable case details">
+    <div class="drawer-top"><div><div class="eyebrow" id="drawer-case-id">RECEIVABLE CASE</div><h2 id="drawer-title">Invoice details</h2></div><button class="close-button" id="close-drawer" aria-label="Close">&times;</button></div>
+    <div id="drawer-content"></div>
+  </aside>
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

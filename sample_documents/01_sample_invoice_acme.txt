@@ -1,0 +1,19 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT A REAL TAX INVOICE
+
+TAX INVOICE
+Supplier: ByteForge Demo Supplies Pvt. Ltd.
+Bill To / Buyer: Acme Retail Pvt. Ltd.
+
+Invoice Number: INV-1042
+Invoice Date: 18-Nov-2026
+Payment Due Date: 02-Dec-2026
+Purchase Order Reference: PO-7781
+
+Description: Inventory cartons
+Quantity: 100 pieces
+
+Taxable value and GST details are included in the agreed total below.
+Grand Total (GST inclusive): INR 200000.00
+Currency: INR
+
+This synthetic sample is created solely to test ClearDue document extraction.

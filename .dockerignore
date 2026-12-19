@@ -1,0 +1,35 @@
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# Python / local dev
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime data
+cleardue.db
+cleardue.db-*
+uploads/
+backups/
+
+# VCS / editor / OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Tests are not needed in runtime image
+backend/tests/
+
+# Node / misc
+node_modules/

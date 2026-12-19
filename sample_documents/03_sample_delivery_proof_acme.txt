@@ -1,0 +1,14 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT A REAL DELIVERY RECEIPT
+
+PROOF OF DELIVERY / GOODS RECEIPT
+Buyer / Consignee: Acme Retail Pvt. Ltd.
+Supplier: ByteForge Demo Supplies Pvt. Ltd.
+
+Reference Invoice: INV-1042
+Reference Purchase Order: PO-7781
+Delivery Date: 25-Nov-2026
+
+Description: Inventory cartons
+Quantity Delivered and Accepted: 100 pieces
+
+This synthetic sample is created solely to test ClearDue document extraction.
