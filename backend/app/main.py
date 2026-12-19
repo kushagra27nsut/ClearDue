@@ -43,6 +43,14 @@ from .database import (
     engine,
     get_db,
 )
+from .demo_data import (
+    demo_today,
+    get_demo_case,
+    get_demo_document_file,
+    get_demo_draft,
+    get_demo_queue,
+    list_demo_cases,
+)
 from .models import CaseAction, CaseDocument, ReceivableCase
 from .schemas import ActionQueueItemOut, CaseCreate, CaseOut, DraftOut
 from .services.reconciliation import build_followup_draft, reconcile_case
@@ -316,11 +324,58 @@ def login_page(request: Request):
 
 @app.get("/", include_in_schema=False)
 def home(request: Request):
-    if not session_is_authenticated(request):
-        return Response(status_code=401)
+    """Public demo workspace. Real operator data/actions remain behind authenticated APIs."""
     response = FileResponse(STATIC_DIR / "index.html")
     ensure_csrf_cookie(request, response)
     return response
+
+
+# --- Public read-only demo API (synthetic data only; no DB reads/writes) ---
+@app.api_route("/api/demo/meta", methods=["GET", "HEAD"])
+def demo_meta():
+    """Demo reference date used for all relative dates and date-derived states."""
+    return {"today": demo_today().isoformat(), "timezone": "Asia/Kolkata"}
+
+
+@app.api_route("/api/demo/cases", response_model=list[CaseOut], methods=["GET", "HEAD"])
+def demo_list_cases():
+    return list_demo_cases()
+
+
+@app.api_route("/api/demo/action-queue", response_model=list[ActionQueueItemOut], methods=["GET", "HEAD"])
+def demo_action_queue(limit: int = 5):
+    limit = max(0, min(limit, 500))
+    return get_demo_queue(limit=limit)
+
+
+@app.api_route("/api/demo/cases/{case_id}", response_model=CaseOut, methods=["GET", "HEAD"])
+def demo_get_case(case_id: int):
+    case = get_demo_case(case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="Demo case not found")
+    return case
+
+
+@app.api_route("/api/demo/cases/{case_id}/draft", response_model=DraftOut, methods=["GET", "HEAD"])
+def demo_get_draft(case_id: int):
+    draft = get_demo_draft(case_id)
+    if draft is None:
+        raise HTTPException(status_code=404, detail="Demo case not found")
+    return draft
+
+
+@app.api_route("/api/demo/documents/{document_id}/download", methods=["GET", "HEAD"])
+def demo_download_document(document_id: int):
+    resolved = get_demo_document_file(document_id)
+    if resolved is None:
+        raise HTTPException(status_code=404, detail="Demo document not found")
+    path, original_filename = resolved
+    return FileResponse(
+        path,
+        media_type="text/plain; charset=utf-8",
+        filename=sanitize_filename(original_filename),
+        headers={"X-Content-Type-Options": "nosniff"},
+    )
 
 
 @app.get("/api/health")

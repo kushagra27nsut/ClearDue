@@ -24,6 +24,7 @@ CSRF_HEADER = "x-csrf-token"
 CSRF_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 PUBLIC_PATHS = {
+    "/",
     "/login",
     "/api/health",
     "/api/ready",
@@ -31,7 +32,9 @@ PUBLIC_PATHS = {
     "/api/auth/logout",
     "/api/auth/session",
 }
-PUBLIC_PREFIXES = ("/static/",)
+# Public, read-only demo endpoints only. Real operator/data APIs remain authenticated.
+PUBLIC_PREFIXES = ("/static/", "/api/demo/")
+DEMO_READ_ONLY_METHODS = {"GET", "HEAD"}
 
 DEFAULT_SESSION_MAX_AGE = 8 * 60 * 60
 HASH_PREFIX = "pbkdf2_sha256"
@@ -324,6 +327,12 @@ class SecurityMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         path = request.url.path
+        if path.startswith("/api/demo/") and request.method.upper() not in DEMO_READ_ONLY_METHODS:
+            return JSONResponse(
+                {"detail": "Method Not Allowed"},
+                status_code=405,
+                headers={"Allow": "GET, HEAD"},
+            )
         public = path in PUBLIC_PATHS or path.startswith(PUBLIC_PREFIXES)
 
         if not public and not session_is_authenticated(request):

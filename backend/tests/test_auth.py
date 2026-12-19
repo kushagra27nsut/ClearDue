@@ -117,10 +117,12 @@ def test_unauthenticated_case_deletion(client):
     assert client.delete("/api/cases/1").status_code == 401
 
 
-def test_dashboard_requires_authentication(client):
+def test_root_serves_public_demo_workspace(client):
     response = client.get("/", follow_redirects=False)
-    assert response.status_code == 303
-    assert response.headers["location"] == "/login"
+    assert response.status_code == 200
+    assert "text/html" in response.headers.get("content-type", "")
+    assert "Demo Environment" in response.text
+    assert "Operator Login" in response.text
     assert client.get("/login").status_code == 200
 
 
@@ -167,7 +169,12 @@ def test_logout_and_session_invalidation(client):
     logout = client.post("/api/auth/logout", headers={"X-CSRF-Token": token})
     assert logout.status_code == 204
     assert client.get("/api/cases").status_code == 401
-    assert client.get("/", follow_redirects=False).status_code == 303
+    # Root is the public demo workspace; it must remain accessible but session must be unauthenticated.
+    root = client.get("/", follow_redirects=False)
+    assert root.status_code == 200
+    session = client.get("/api/auth/session")
+    assert session.status_code == 200
+    assert session.json()["authenticated"] is False
 
 
 def test_session_expiry(client, monkeypatch):

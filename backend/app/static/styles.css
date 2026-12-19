@@ -114,3 +114,19 @@ body{font-family:"DM Sans",Inter,system-ui,-apple-system,sans-serif;line-height:
 .toast{border-radius:10px;box-shadow:0 10px 24px rgba(20,35,28,.16)}
 .empty{line-height:1.6}
 @media (max-width: 900px){.login-card{padding:28px 22px}.login-card h1{font-size:26px}}
+
+/* Public demo mode */
+.demo-banner{margin-top:14px;background:linear-gradient(180deg,#f3f8f5 0%,#eef6f1 100%);border:1px solid #cfe0d6;border-left:4px solid #1f5a3a;border-radius:10px;padding:12px 14px;max-width:860px;box-shadow:0 1px 2px rgba(0,0,0,.02)}
+.demo-banner strong{display:block;font-size:12px;color:#1f5a3a;margin-bottom:4px;letter-spacing:.01em}
+.demo-banner span{display:block;font-size:11px;color:#5c6f66;line-height:1.55}
+.demo-readonly-note{margin-top:14px;background:#f8faf8;border:1px solid #dbe7df;border-radius:10px;padding:12px 14px;font-size:11px;color:#5f7068;line-height:1.55}
+.demo-readonly-note strong{color:#29453a}
+.demo-readonly-note a{color:#1f5a3a;font-weight:700;text-decoration:none}
+.demo-readonly-note a:hover{text-decoration:underline}
+.operator-login-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1f5a3a;color:#fff;border:1px solid #1f5a3a}
+.operator-login-link:hover{background:#184a30;color:#fff}
+.logout-button.hidden,.operator-login-link.hidden{display:none !important}
+#new-case-button[title]{cursor:not-allowed;opacity:.55}
+.queue-due-soon{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;color:#8a5b00;background:#fff4d6;border:1px solid #ead39a;border-radius:999px;padding:1px 7px}
+.login-back-link{color:#1f5a3a;font-weight:700;text-decoration:none}
+.login-back-link:hover{text-decoration:underline}
